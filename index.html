@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الديوان | القائمة الرقمية الفاخرة - AL DIWAN Menu</title>
+  
+  <!-- Custom CSS Style Sheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- App Wrapper (Vue.js Target) -->
+  <div id="app" v-cloak>
+    
+    <!-- Luxury Film Grain Overlay & Soft Ambient Spotlights -->
+    <div class="bg-grain"></div>
+    <div class="bg-ambient"></div>
+    <div class="bg-ambient-2"></div>
+
+    <!-- ==========================================
+         NAVBAR SECTION
+         ========================================== -->
+    <header class="navbar-wrapper" :class="{ 'scrolled': isScrolled }">
+      <div class="nav-container">
+        
+        <!-- Premium Brand Logo & Text -->
+        <a href="#" class="brand-container">
+          <svg class="brand-logo-svg" viewBox="0 0 100 100">
+            <!-- Elegant Luxury Arabic Octagram Geometric Motif -->
+            <path d="M50,5 L63,22 L82,18 L78,37 L95,50 L78,63 L82,82 L63,78 L50,95 L37,78 L18,82 L22,63 L5,50 L22,37 L18,18 L37,22 Z" />
+            <circle cx="50" cy="50" r="15" />
+            <circle cx="50" cy="50" r="6" />
+          </svg>
+          <div class="brand-text">
+            <span class="brand-name-arabic">الديوان</span>
+            <span class="brand-name-latin">AL DIWAN</span>
+          </div>
+        </a>
+
+        <!-- Premium Navigation Actions -->
+        <div class="nav-actions">
+          
+          <!-- Interactive Floating Search Indicator (Decorative) -->
+          <button class="nav-btn" aria-label="Search" @click="focusSearch">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </button>
+
+          <!-- Interactive Bag (UI Only) with Animated Count -->
+          <div class="cart-badge-container">
+            <button class="nav-btn" aria-label="Cart">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <path d="M16 10a4 4 0 0 1-8 0"></path>
+              </svg>
+            </button>
+            <span v-if="cartCount > 0" class="cart-count">{{ cartCount }}</span>
+          </div>
+
+        </div>
+      </div>
+    </header>
+
+
+    <!-- ==========================================
+         MENU SECTION
+         ========================================== -->
+    <main class="menu-section">
+      
+      <!-- Modern Cinematic Menu Header -->
+      <div class="menu-header-container">
+        <span class="menu-subtitle-arabic">تجربة طهي عصرية فاخرة</span>
+        <h1 class="menu-title">المذاق الملكي</h1>
+        <div class="menu-title-separator"></div>
+      </div>
+
+      <!-- Search, Filters, and Options Controls -->
+      <div class="filter-search-container">
+        
+        <!-- Luxury Embedded Search Bar -->
+        <div class="search-wrapper">
+          <input 
+            type="text" 
+            v-model="searchQuery" 
+            placeholder="ابحث عن طبقك المفضل... (e.g. Hummus, Baklava)" 
+            class="search-input"
+            id="searchInput"
+          />
+          <svg class="search-icon-svg" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </div>
+
+        <!-- Premium Pill Category Tabs -->
+        <div class="category-filters">
+          <button 
+            v-for="cat in categories" 
+            :key="cat.id"
+            class="filter-tab"
+            :class="{ 'active': activeCategory === cat.id }"
+            @click="selectCategory(cat.id)"
+          >
+            <span class="tab-arabic">{{ cat.nameAr }}</span>
+            <span>/</span>
+            <span>{{ cat.nameEn }}</span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Strictly 2-Column Responsive Card Grid -->
+      <div class="menu-grid">
+        
+        <!-- Individual Food Cards -->
+        <div 
+          v-for="item in filteredMenu" 
+          :key="item.id" 
+          class="food-card"
+          @click="openDetailModal(item)"
+        >
+          <!-- Media Wrapper featuring Non-Traditional Geometry -->
+          <div class="card-media-wrapper">
+            <img :src="item.image" :alt="item.titleEn" class="food-img" loading="lazy" />
+            
+            <!-- Badges Floating Over Image -->
+            <div class="card-badge-row">
+              <!-- Chef Signature Star -->
+              <span v-if="item.signature" class="signature-badge">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                </svg>
+                توقيع الطاهي
+              </span>
+              <span v-else></span> <!-- Placeholder for layout -->
+
+              <!-- Star Rating -->
+              <span class="rating-badge">
+                <svg viewBox="0 0 24 24">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                </svg>
+                {{ item.rating }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Card Inner Text & Price Elements -->
+          <div class="card-details-wrapper">
+            
+            <!-- Dual Language Titles & Vertical Price Tag -->
+            <div class="card-title-row">
+              <div>
+                <h3 class="meal-title-arabic">{{ item.titleAr }}</h3>
+                <div class="meal-title-english">{{ item.titleEn }}</div>
+              </div>
+              <div class="price-tag">
+                <span class="price-currency">ر.س</span>
+                <span class="price-amount">{{ item.price }}</span>
+              </div>
+            </div>
+
+            <!-- Descriptive Subtitle -->
+            <p class="meal-description">
+              {{ item.desc }}
+            </p>
+
+          </div>
+
+          <!-- Interactive Footer Row inside Card -->
+          <div class="card-action-row">
+            
+            <!-- Calorie Indicator -->
+            <div class="calorie-count">
+              <svg viewBox="0 0 24 24">
+                <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
+              </svg>
+              <span>{{ item.calories }} سعرة</span>
+            </div>
+
+            <!-- Add Button (UI Feedback and GSAP click triggers) -->
+            <button class="btn-add-food" @click="addToCart(item, $event)">
+              <span>إضافة</span>
+              <svg viewBox="0 0 24 24">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+            </button>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Empty Search Fallback State -->
+      <div v-if="filteredMenu.length === 0" style="text-align: center; padding: 4rem 2rem; color: var(--text-muted);">
+        <p class="arabic-text" style="font-size: 1.25rem; font-weight: 600; margin-bottom: 0.5rem;">عذراً، لم نجد ما يطابق بحثك.</p>
+        <p style="font-size: 0.9rem;">Try searching for other premium items on our menu.</p>
+      </div>
+
+    </main>
+
+
+    <!-- ==========================================
+         FOOTER SECTION
+         ========================================== -->
+    <footer class="footer-wrapper">
+      <div class="footer-container">
+        
+        <!-- Main Footer Branding and Social Coordinates -->
+        <div class="footer-top">
+          <div class="footer-brand">
+            <span class="footer-brand-title">الديوان</span>
+            <span class="footer-brand-subtitle">AL DIWAN LUXURY BRAND</span>
+          </div>
+
+          <!-- Social Medias -->
+          <div class="footer-socials">
+            <a href="#" class="social-link" aria-label="Instagram">
+              <svg viewBox="0 0 24 24">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+              </svg>
+            </a>
+            <a href="#" class="social-link" aria-label="Twitter">
+              <svg viewBox="0 0 24 24">
+                <path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"></path>
+              </svg>
+            </a>
+            <a href="#" class="social-link" aria-label="Facebook">
+              <svg viewBox="0 0 24 24">
+                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Terms, Licensing, and Micro-Signature -->
+        <div class="footer-bottom">
+          <div>
+            &copy; 2026 مطعم الديوان الفاخر. جميع الحقوق محفوظة.
+          </div>
+          <div class="footer-bottom-links">
+            <a href="#" class="footer-bottom-link">سياسة الخصوصية</a>
+            <a href="#" class="footer-bottom-link">الشروط والأحكام</a>
+            <a href="#" class="footer-bottom-link">دستور الجودة</a>
+          </div>
+        </div>
+
+      </div>
+    </footer>
+
+
+    <!-- ==========================================
+         INTERACTIVE IMMERSIVE MODAL (DETAIL VIEW)
+         ========================================== -->
+    <div v-if="isModalOpen" class="modal-overlay" @click.self="closeDetailModal">
+      <div class="modal-content-container">
+        
+        <!-- Floating Dismiss Button -->
+        <button class="btn-modal-close" @click="closeDetailModal" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+
+        <!-- Left Column: Immersive Image and Ambient Shadow -->
+        <div class="modal-media">
+          <img :src="selectedItem.image" :alt="selectedItem.titleEn" />
+        </div>
+
+        <!-- Right Column: Detail Content -->
+        <div class="modal-body-details">
+          <div>
+            <div class="modal-category-tag">{{ selectedItem.category }}</div>
+            <h2 class="modal-title-arabic">{{ selectedItem.titleAr }}</h2>
+            <div class="modal-title-english">{{ selectedItem.titleEn }}</div>
+            
+            <p class="modal-desc">
+              {{ selectedItem.desc }}
+            </p>
+
+            <!-- Ingredients Badges Grid -->
+            <div class="modal-ingredients-title">المكونات الفاخرة</div>
+            <div class="ingredients-grid">
+              <div v-for="(ing, idx) in selectedItem.ingredients" :key="idx" class="ingredient-badge">
+                {{ ing }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom CTA Action row inside Modal -->
+          <div class="modal-footer-row">
+            <div class="modal-price-display">
+              <span class="modal-price-label">السعر الصافي</span>
+              <span class="modal-price-val">{{ selectedItem.price }} ر.س</span>
+            </div>
+
+            <!-- Instant Add with immediate cart update -->
+            <button class="btn-add-food" @click="addToCart(selectedItem, $event); closeDetailModal()">
+              <span>أضف للقائمة</span>
+              <svg viewBox="0 0 24 24">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+
+    <!-- ==========================================
+         MICRO-INTERACTIVE SUCCESS NOTIFICATION
+         ========================================== -->
+    <div class="notif-toast" :class="{ 'active': showToast }">
+      <svg viewBox="0 0 24 24">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+      <div>
+        <div class="notif-message-arabic">تمت إضافة "{{ lastAddedItemAr }}" بنجاح!</div>
+        <div style="font-size: 0.75rem; opacity: 0.8; margin-top: 0.15rem;">Item added to your premium digital order list.</div>
+      </div>
+    </div>
+
+
+  </div>
+
+  <!-- External Libraries: Vue.js & GSAP Animations -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+  <!-- Main Vue and GSAP script -->
+  <script src="app.js"></script>
+
+</body>
+</html>
